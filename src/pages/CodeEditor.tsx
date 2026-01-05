@@ -164,9 +164,19 @@ const CodeEditor: React.FC = () => {
     };
 
     window.addEventListener('resize', handleResize);
+    // Handle orientation changes on mobile
+    window.addEventListener('orientationchange', handleResize);
+    // Handle visual viewport changes (mobile keyboard)
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', handleResize);
+    }
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', handleResize);
+      }
       if (resizeTimeout) {
         clearTimeout(resizeTimeout);
       }
@@ -480,11 +490,32 @@ hello();
       minHeight: { xs: '500px', sm: '600px' },
       width: '100%',
       overflow: 'hidden',
+      display: 'flex',
+      flexDirection: 'column',
     }}>
-      <Grid container spacing={{ xs: 1, sm: 2 }} sx={{ height: '100%', margin: 0 }}>
+      <Grid 
+        container 
+        spacing={{ xs: 1, sm: 2 }} 
+        sx={{ 
+          height: '100%', 
+          margin: 0, 
+          flex: 1,
+          flexDirection: { xs: 'column', md: 'row' },
+          display: 'flex',
+          flexWrap: { xs: 'nowrap', md: 'wrap' }
+        }}
+      >
         {/* Editor Panel */}
-        <Grid item xs={12} lg={8} sx={{ height: { xs: 'auto', lg: '100%' }, minHeight: { xs: '400px', lg: 'auto' } }}>
-          <Paper sx={{ height: { xs: 'auto', lg: '100%' }, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <Grid item xs={12} md={8} lg={8} sx={{ 
+          height: { xs: '50vh', md: '100%' }, 
+          minHeight: { xs: '400px', md: 'auto' }, 
+          display: 'flex', 
+          flexDirection: 'column',
+          order: { xs: 1, md: 1 },
+          width: { xs: '100%', md: '66.666%' },
+          flex: { xs: '0 0 auto', md: '0 0 66.666%' }
+        }}>
+          <Paper sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             {/* Toolbar */}
             <Box sx={{ 
               p: { xs: 1, sm: 2 }, 
@@ -567,7 +598,8 @@ hello();
                 position: 'relative',
                 display: 'flex',
                 flexDirection: 'column',
-                minHeight: { xs: 300, sm: 400 },
+                minHeight: { xs: '300px', sm: '400px' },
+                height: { xs: '100%', md: '100%' },
                 width: '100%',
                 overflow: 'hidden',
                 '& .monaco-editor': {
@@ -667,7 +699,7 @@ hello();`}
                 }
                 options={{
                   minimap: { enabled: false },
-                  fontSize: 14,
+                  fontSize: isMobile ? 12 : 14,
                   lineNumbers: 'on',
                   roundedSelection: false,
                   scrollBeyondLastLine: false,
@@ -697,6 +729,8 @@ hello();`}
                   mouseWheelZoom: false,
                   multiCursorModifier: 'ctrlCmd',
                   accessibilitySupport: 'off',
+                  // Mobile optimizations
+                  fixedOverflowWidgets: true,
                 }}
               />
             </Box>
@@ -704,8 +738,16 @@ hello();`}
         </Grid>
 
         {/* Output Panel */}
-        <Grid item xs={12} lg={4} sx={{ height: { xs: 'auto', lg: '100%' }, minHeight: { xs: '300px', lg: 'auto' } }}>
-          <Paper sx={{ height: { xs: 'auto', lg: '100%' }, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <Grid item xs={12} md={4} lg={4} sx={{ 
+          height: { xs: '50vh', md: '100%' }, 
+          minHeight: { xs: '300px', md: 'auto' }, 
+          display: 'flex', 
+          flexDirection: 'column',
+          order: { xs: 2, md: 2 },
+          width: { xs: '100%', md: '33.333%' },
+          flex: { xs: '0 0 auto', md: '0 0 33.333%' }
+        }}>
+          <Paper sx={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <Tabs value={activeTab} onChange={(_, newValue) => setActiveTab(newValue)} sx={{ borderBottom: 1, borderColor: 'divider' }}>
               <Tab icon={<Input />} label="Input" />
               <Tab icon={<Output />} label="Output" />

@@ -20,6 +20,8 @@ import {
   StepLabel,
   Paper,
   Divider,
+  useTheme,
+  useMediaQuery,
 } from '@mui/material';
 import {
   Code,
@@ -7614,6 +7616,9 @@ likeButtons.forEach(btn => {
   ];
 
 const WebDevTasks: React.FC = () => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isTablet = useMediaQuery(theme.breakpoints.down('md'));
   const [selectedTask, setSelectedTask] = useState<WebDevTask | null>(null);
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [activeTab, setActiveTab] = useState<number>(0);
@@ -7685,15 +7690,15 @@ const WebDevTasks: React.FC = () => {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" gutterBottom>
+    <Box sx={{ p: { xs: 1, sm: 2, md: 3 } }}>
+      <Typography variant="h4" gutterBottom sx={{ fontSize: { xs: '1.5rem', sm: '2rem', md: '2.125rem' } }}>
         Web Development Tasks
       </Typography>
 
       {!selectedTask ? (
-        <Grid container spacing={3}>
+        <Grid container spacing={{ xs: 2, sm: 3 }}>
           {webDevTasks.map((task) => (
-            <Grid item xs={12} md={6} key={task.id}>
+            <Grid item xs={12} sm={6} md={6} lg={4} key={task.id}>
               <Card 
                 sx={{ 
                   cursor: 'pointer',
@@ -7703,9 +7708,9 @@ const WebDevTasks: React.FC = () => {
                 onClick={() => handleTaskSelect(task)}
               >
                 <CardContent>
-                  <Box display="flex" alignItems="center" mb={2}>
+                  <Box display="flex" alignItems="center" mb={2} flexWrap="wrap">
                     {task.icon}
-                    <Typography variant="h6" sx={{ ml: 1 }}>
+                    <Typography variant="h6" sx={{ ml: 1, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
                       {task.title}
                     </Typography>
                   </Box>
@@ -7735,52 +7740,147 @@ const WebDevTasks: React.FC = () => {
         </Grid>
       ) : (
         <Box>
-          <Box display="flex" alignItems="center" mb={3}>
+          <Box display="flex" alignItems="center" mb={3} flexDirection={{ xs: 'column', sm: 'row' }} gap={{ xs: 1, sm: 2 }}>
             <Button 
               startIcon={<NavigateBefore />}
               onClick={() => setSelectedTask(null)}
+              size={isMobile ? 'small' : 'medium'}
+              fullWidth={isMobile}
             >
               Back to Tasks
             </Button>
-            <Typography variant="h5" sx={{ ml: 2 }}>
+            <Typography variant="h5" sx={{ ml: { xs: 0, sm: 2 }, fontSize: { xs: '1.25rem', sm: '1.5rem', md: '1.75rem' }, textAlign: { xs: 'center', sm: 'left' }, width: { xs: '100%', sm: 'auto' } }}>
               {selectedTask.title}
             </Typography>
           </Box>
 
-          <Stepper activeStep={currentStep} sx={{ mb: 4 }}>
-            {Array.from({ length: selectedTask.totalSteps }, (_, index) => (
-              <Step key={index}>
-                <StepLabel>
-                  {selectedTask.steps[index]?.title || `Step ${index + 1}`}
-                </StepLabel>
-              </Step>
-            ))}
-          </Stepper>
+          <Box sx={{ 
+            mb: { xs: 2, sm: 4 },
+            overflowX: { xs: 'auto', sm: 'visible' },
+            width: '100%',
+            '&::-webkit-scrollbar': {
+              height: '6px'
+            },
+            '&::-webkit-scrollbar-thumb': {
+              backgroundColor: 'rgba(0,0,0,0.2)',
+              borderRadius: '3px'
+            }
+          }}>
+            <Stepper 
+              activeStep={currentStep} 
+              sx={{ 
+                pb: 2,
+                width: { xs: 'max-content', sm: '100%' },
+                minWidth: { xs: '100%', sm: 'auto' },
+                '& .MuiStep-root': {
+                  minWidth: { xs: '80px', sm: 'auto' },
+                  flex: { xs: '0 0 auto', sm: '1' }
+                },
+                '& .MuiStepLabel-root': {
+                  '& .MuiStepLabel-label': {
+                    fontSize: { xs: '0.65rem', sm: '0.875rem', md: '1rem' },
+                    lineHeight: { xs: 1.2, sm: 1.5 },
+                    '&.Mui-active': {
+                      fontSize: { xs: '0.7rem', sm: '0.9rem', md: '1rem' },
+                      fontWeight: { xs: 600, sm: 500 }
+                    },
+                    '&.Mui-completed': {
+                      fontSize: { xs: '0.65rem', sm: '0.875rem', md: '1rem' }
+                    }
+                  }
+                },
+                '& .MuiStepLabel-iconContainer': {
+                  padding: { xs: '4px', sm: '8px' },
+                  '& .MuiSvgIcon-root': {
+                    fontSize: { xs: '1.25rem', sm: '1.5rem', md: '1.75rem' }
+                  }
+                },
+                '& .MuiStepConnector-root': {
+                  display: { xs: 'block', sm: 'block' },
+                  '& .MuiStepConnector-line': {
+                    borderTopWidth: { xs: '2px', sm: '1px' },
+                    minWidth: { xs: '20px', sm: 'auto' }
+                  }
+                }
+              }}
+              orientation={isMobile ? 'vertical' : 'horizontal'}
+            >
+              {Array.from({ length: selectedTask.totalSteps }, (_, index) => (
+                <Step key={index}>
+                  <StepLabel
+                    sx={{
+                      '& .MuiStepLabel-labelContainer': {
+                        maxWidth: { xs: 'none', sm: '150px', md: '200px' }
+                      }
+                    }}
+                  >
+                    {isMobile ? (
+                      <Box
+                        sx={{
+                          fontSize: '0.7rem',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          maxWidth: { xs: '120px', sm: 'none' },
+                          textAlign: { xs: 'left', sm: 'center' }
+                        }}
+                      >
+                        {selectedTask.steps[index]?.title || `Step ${index + 1}`}
+                      </Box>
+                    ) : (
+                      <Box
+                        sx={{
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          maxWidth: { sm: '150px', md: '200px' }
+                        }}
+                      >
+                        {selectedTask.steps[index]?.title || `Step ${index + 1}`}
+                      </Box>
+                    )}
+                  </StepLabel>
+                </Step>
+              ))}
+            </Stepper>
+          </Box>
 
-          <Grid container spacing={3}>
-            <Grid item xs={12} md={6}>
+          <Grid container spacing={{ xs: 2, sm: 3 }} sx={{ flexDirection: { xs: 'column', md: 'row' } }}>
+            <Grid item xs={12} md={6} sx={{ order: { xs: 1, md: 1 } }}>
               <Card>
                 <CardContent>
-                  <Typography variant="h6" gutterBottom>
+                  <Typography variant="h6" gutterBottom sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
                     {currentStepData?.concept || 'Step Not Available'}
                   </Typography>
-                  <Typography variant="body1" paragraph>
+                  <Typography variant="body1" paragraph sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
                     {currentStepData?.description || 'This step content is coming soon. Please check back later.'}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
                     {currentStepData?.instructions || 'Step instructions will be available once content is added.'}
                   </Typography>
                 </CardContent>
               </Card>
 
               <Box mt={2}>
-                <Tabs value={activeTab} onChange={(_, newValue) => setActiveTab(newValue)}>
+                <Tabs 
+                  value={activeTab} 
+                  onChange={(_, newValue) => setActiveTab(newValue)}
+                  variant={isMobile ? 'scrollable' : 'standard'}
+                  scrollButtons={isMobile ? 'auto' : false}
+                  sx={{ 
+                    '& .MuiTab-root': { 
+                      fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                      minWidth: { xs: 60, sm: 72 },
+                      padding: { xs: '8px 12px', sm: '12px 16px' }
+                    } 
+                  }}
+                >
                   <Tab label="HTML" />
                   <Tab label="CSS" />
                   <Tab label="JavaScript" />
                 </Tabs>
-                <Paper sx={{ mt: 1, p: 2, maxHeight: 400, overflow: 'auto' }}>
-                  <Typography component="pre" sx={{ fontSize: '0.8rem', fontFamily: 'monospace' }}>
+                <Paper sx={{ mt: 1, p: { xs: 1, sm: 2 }, maxHeight: { xs: 300, sm: 400 }, overflow: 'auto' }}>
+                  <Typography component="pre" sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, fontFamily: 'monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                     {currentStepData ? (
                       <>
                         {activeTab === 0 && currentStepData.htmlCode}
@@ -7795,19 +7895,20 @@ const WebDevTasks: React.FC = () => {
               </Box>
             </Grid>
 
-            <Grid item xs={12} md={6}>
+            <Grid item xs={12} md={6} sx={{ order: { xs: 2, md: 2 } }}>
               <Card>
                 <CardContent>
-                  <Typography variant="h6" gutterBottom>
+                  <Typography variant="h6" gutterBottom sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
                     Live Preview
                   </Typography>
                   <Box 
                     sx={{ 
-                      height: 400, 
+                      height: { xs: 300, sm: 400 }, 
                       border: '1px solid', 
                       borderColor: 'grey.300',
                       borderRadius: 1,
-                      overflow: 'hidden'
+                      overflow: 'hidden',
+                      width: '100%'
                     }}
                   >
                     {currentStepData && (currentStepData.htmlCode || currentStepData.cssCode || currentStepData.jsCode) ? (
@@ -7844,12 +7945,20 @@ const WebDevTasks: React.FC = () => {
             </Grid>
           </Grid>
 
-          <Box display="flex" justifyContent="space-between" mt={3}>
+          <Box 
+            display="flex" 
+            justifyContent="space-between" 
+            mt={3}
+            flexDirection={{ xs: 'column', sm: 'row' }}
+            gap={{ xs: 2, sm: 0 }}
+          >
             <Button
               variant="outlined"
               startIcon={<NavigateBefore />}
               onClick={handlePrevious}
               disabled={currentStep === 0}
+              fullWidth={isMobile}
+              size={isMobile ? 'medium' : 'large'}
             >
               Previous
             </Button>
@@ -7858,6 +7967,8 @@ const WebDevTasks: React.FC = () => {
               endIcon={<NavigateNext />}
               onClick={handleNext}
               disabled={!currentStepData || currentStep >= selectedTask.totalSteps - 1 || !selectedTask.steps[currentStep + 1]}
+              fullWidth={isMobile}
+              size={isMobile ? 'medium' : 'large'}
             >
               Next Step
             </Button>
